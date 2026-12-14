@@ -69,7 +69,7 @@ class JobSearchScraper(BaseScraper):
                 if (html.includes('"jobId":"')) return true;
                 return !!document.querySelector('a[href*="/jobs/view/"]');
             }""", timeout=15000)
-        except:
+        except Exception:
             logger.warning("No job listings found on page")
             return []
         

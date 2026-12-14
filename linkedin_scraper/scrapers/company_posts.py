@@ -270,7 +270,7 @@ class CompanyPostsScraper(BaseScraper):
             if await text_container.count() > 0:
                 text = await text_container.first.inner_text()
                 return text.strip() if text else None
-        except:
+        except Exception:
             pass
         return None
     
@@ -285,7 +285,7 @@ class CompanyPostsScraper(BaseScraper):
                 if text:
                     clean_text = text.split('•')[0].strip()
                     return clean_text if clean_text else None
-        except:
+        except Exception:
             pass
         return None
     
@@ -295,7 +295,7 @@ class CompanyPostsScraper(BaseScraper):
             if await reactions_elem.count() > 0:
                 text = await reactions_elem.first.inner_text()
                 return self._parse_count(text)
-        except:
+        except Exception:
             pass
         return None
     
@@ -305,7 +305,7 @@ class CompanyPostsScraper(BaseScraper):
             if await comments_elem.count() > 0:
                 text = await comments_elem.first.inner_text()
                 return self._parse_count(text)
-        except:
+        except Exception:
             pass
         return None
     
@@ -315,7 +315,7 @@ class CompanyPostsScraper(BaseScraper):
             if await reposts_elem.count() > 0:
                 text = await reposts_elem.first.inner_text()
                 return self._parse_count(text)
-        except:
+        except Exception:
             pass
         return None
     
@@ -327,7 +327,7 @@ class CompanyPostsScraper(BaseScraper):
                 src = await img.get_attribute('src')
                 if src and 'profile' not in src and 'logo' not in src:
                     urls.append(src)
-        except:
+        except Exception:
             pass
         return urls
     
@@ -338,7 +338,7 @@ class CompanyPostsScraper(BaseScraper):
             numbers = re.findall(r'[\d,]+', text.replace(',', ''))
             if numbers:
                 return int(numbers[0])
-        except:
+        except Exception:
             pass
         return None
     

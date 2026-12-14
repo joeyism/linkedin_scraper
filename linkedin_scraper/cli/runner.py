@@ -31,6 +31,13 @@ from ..scrapers.job_feed import (
     parse_search_spec,
     resolve_cutoff,
 )
+from .batch import (
+    discover_network_profiles,
+    load_batch_targets,
+    load_seen_urls,
+    run_batch_scrape,
+    save_seen_urls,
+)
 from .callbacks import StderrProgressCallback
 from .errors import EXIT_AUTH, EXIT_OK, EXIT_PARTIAL, CliUsageError
 from .session import (
@@ -342,7 +349,17 @@ async def run_command(
         )
 
     # Fail fast on URL shape before touching auth or Playwright.
-    if args.command in ("person", "company", "posts", "job"):
+    batch_urls = None
+    from_network = args.command == "person" and bool(getattr(args, "from_network", False))
+    if args.command in ("person", "company") and getattr(args, "input_file", None):
+        batch_urls = load_batch_targets(args.command, args.input_file)
+    elif from_network:
+        pass
+    elif args.command in ("person", "company", "posts", "job"):
+        if not getattr(args, "url", None):
+            raise CliUsageError(
+                f"Provide a target URL or --input-file for `{args.command}`."
+            )
         validate_target_url(args.command, args.url)
 
     source = resolve_auth_source(
@@ -366,17 +383,57 @@ async def run_command(
         await _apply_auth(browser, source, auth["login_with_cookie"])
 
         if args.command == "person":
-            result = (
-                await scrapers["person"](browser.page, callback=callback).scrape(
-                    args.url
+            scraper = scrapers["person"](browser.page, callback=callback)
+            if from_network:
+                state_file = getattr(args, "state_file", "scraped_profiles.json")
+                seen_urls = load_seen_urls(state_file)
+                daily_limit = getattr(args, "daily_limit", 50)
+                batch_urls = await discover_network_profiles(
+                    browser.page, limit=daily_limit, seen_urls=seen_urls
                 )
-            ).to_dict()
+            if batch_urls is not None:
+                results, errors, stop_reason = await run_batch_scrape(
+                    scraper,
+                    batch_urls,
+                    delay=getattr(args, "delay", 3.0),
+                    verbose=bool(getattr(args, "verbose", False)),
+                )
+                if from_network:
+                    state_file = getattr(args, "state_file", "scraped_profiles.json")
+                    seen_urls = load_seen_urls(state_file)
+                    for item in results:
+                        if item.get("linkedin_url"):
+                            seen_urls.add(item["linkedin_url"].rstrip("/") + "/")
+                    save_seen_urls(state_file, seen_urls)
+                result = {
+                    "results": results,
+                    "errors": errors,
+                    "count": len(results),
+                    "error_count": len(errors),
+                }
+                if stop_reason:
+                    result["stop_reason"] = stop_reason
+            else:
+                result = (await scraper.scrape(args.url)).to_dict()
         elif args.command == "company":
-            result = (
-                await scrapers["company"](browser.page, callback=callback).scrape(
-                    args.url
+            scraper = scrapers["company"](browser.page, callback=callback)
+            if batch_urls is not None:
+                results, errors, stop_reason = await run_batch_scrape(
+                    scraper,
+                    batch_urls,
+                    delay=getattr(args, "delay", 3.0),
+                    verbose=bool(getattr(args, "verbose", False)),
                 )
-            ).to_dict()
+                result = {
+                    "results": results,
+                    "errors": errors,
+                    "count": len(results),
+                    "error_count": len(errors),
+                }
+                if stop_reason:
+                    result["stop_reason"] = stop_reason
+            else:
+                result = (await scraper.scrape(args.url)).to_dict()
         elif args.command == "posts":
             posts = await scrapers["posts"](browser.page, callback=callback).scrape(
                 args.url, limit=args.limit

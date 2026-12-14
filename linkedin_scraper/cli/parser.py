@@ -232,7 +232,43 @@ def build_parser() -> argparse.ArgumentParser:
         parents=[sub_common],
     )
     p_person.add_argument(
-        "url", help="LinkedIn profile URL (must contain linkedin.com/in/)."
+        "url",
+        nargs="?",
+        default=None,
+        help="LinkedIn profile URL (must contain linkedin.com/in/). Optional if --input-file is used.",
+    )
+    p_person.add_argument(
+        "-i",
+        "--input-file",
+        default=None,
+        metavar="PATH",
+        help="Path to a .txt or .csv file of profile URLs or usernames for batch scraping.",
+    )
+    p_person.add_argument(
+        "--delay",
+        type=float,
+        default=3.0,
+        metavar="SECONDS",
+        help="Delay in seconds between batch requests (default: 3.0).",
+    )
+    p_person.add_argument(
+        "--from-network",
+        action="store_true",
+        default=False,
+        help="Discover and scrape profiles from LinkedIn's My Network page.",
+    )
+    p_person.add_argument(
+        "--daily-limit",
+        type=int,
+        default=50,
+        metavar="N",
+        help="Max profiles to scrape per run when using --from-network (default: 50).",
+    )
+    p_person.add_argument(
+        "--state-file",
+        default="scraped_profiles.json",
+        metavar="PATH",
+        help="JSON file tracking already-scraped URLs for daily runs (default: scraped_profiles.json).",
     )
 
     # --- company ---
@@ -257,7 +293,24 @@ def build_parser() -> argparse.ArgumentParser:
         parents=[sub_common],
     )
     p_company.add_argument(
-        "url", help="LinkedIn company URL (must contain linkedin.com/company/)."
+        "url",
+        nargs="?",
+        default=None,
+        help="LinkedIn company URL (must contain linkedin.com/company/). Optional if --input-file is used.",
+    )
+    p_company.add_argument(
+        "-i",
+        "--input-file",
+        default=None,
+        metavar="PATH",
+        help="Path to a .txt or .csv file of company URLs or handles for batch scraping.",
+    )
+    p_company.add_argument(
+        "--delay",
+        type=float,
+        default=3.0,
+        metavar="SECONDS",
+        help="Delay in seconds between batch requests (default: 3.0).",
     )
 
     # --- posts ---

@@ -219,7 +219,7 @@ class BaseScraper:
             element = self.page.locator(selector).first
             value = await element.get_attribute(attribute, timeout=timeout)
             return value if value else default
-        except:
+        except Exception:
             return default
     
     async def wait_and_focus(self, duration: float = 1.0) -> None:
@@ -233,7 +233,7 @@ class BaseScraper:
         try:
             # Bring page to front
             await self.page.bring_to_front()
-        except:
+        except Exception:
             pass
     
     async def count_elements(self, selector: str) -> int:
@@ -248,7 +248,7 @@ class BaseScraper:
         """
         try:
             return await self.page.locator(selector).count()
-        except:
+        except Exception:
             return 0
     
     async def element_exists(self, selector: str, timeout: float = 1000) -> bool:
@@ -265,5 +265,5 @@ class BaseScraper:
         try:
             await self.page.wait_for_selector(selector, timeout=timeout, state='attached')
             return True
-        except:
+        except Exception:
             return False

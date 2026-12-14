@@ -242,7 +242,7 @@ async def click_see_more_buttons(page: Page, max_attempts: int = 10) -> int:
                 clicked += 1
             else:
                 break
-        except:
+        except Exception:
             break
     
     if clicked > 0:
@@ -274,7 +274,7 @@ async def handle_modal_close(page: Page) -> bool:
             await asyncio.sleep(0.5)
             logger.debug("Closed modal")
             return True
-    except:
+    except Exception:
         pass
     
     return False
@@ -293,5 +293,5 @@ async def is_page_loaded(page: Page) -> bool:
     try:
         state = await page.evaluate('document.readyState')
         return state == 'complete'
-    except:
+    except Exception:
         return False

@@ -10,6 +10,8 @@ Card metadata (title/company/location/date) comes from the search fragment.
 Descriptions require visiting each posting page via :class:`JobScraper`.
 """
 
+from __future__ import annotations
+
 import asyncio
 import logging
 import re

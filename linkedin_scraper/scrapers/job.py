@@ -238,7 +238,7 @@ class JobScraper(BaseScraper):
             await title_elem.wait_for(timeout=5000)
             title = await title_elem.inner_text()
             return title.strip()
-        except:
+        except Exception:
             return None
 
     async def _get_company(self) -> Optional[str]:
@@ -256,7 +256,7 @@ class JobScraper(BaseScraper):
                 # Skip empty or very short text (likely image-only links)
                 if text and len(text) > 1 and not text.startswith('logo'):
                     return text
-        except:
+        except Exception:
             pass
         return None
 
@@ -276,7 +276,7 @@ class JobScraper(BaseScraper):
                     if not href.startswith('http'):
                         href = f"https://www.linkedin.com{href}"
                     return href
-        except:
+        except Exception:
             pass
         return None
 
@@ -293,7 +293,7 @@ class JobScraper(BaseScraper):
                 parts = text.split('·')
                 if parts:
                     return parts[0].strip().split('\n')[0].strip()
-        except:
+        except Exception:
             pass
         return None
 
@@ -310,7 +310,7 @@ class JobScraper(BaseScraper):
                 parts = text.split('·')
                 if len(parts) > 1:
                     return parts[1].strip().split('\n')[0].strip()
-        except:
+        except Exception:
             pass
         return None
 
@@ -327,7 +327,7 @@ class JobScraper(BaseScraper):
                 parts = text.split('·')
                 if len(parts) > 2:
                     return parts[2].strip().split('\n')[0].strip()
-        except:
+        except Exception:
             pass
         return None
 
@@ -376,6 +376,6 @@ class JobScraper(BaseScraper):
             if await article.count() > 0:
                 description = await article.inner_text()
                 return description.strip()
-        except:
+        except Exception:
             pass
         return None
